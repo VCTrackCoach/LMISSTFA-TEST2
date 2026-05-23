@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LMISSTFA — Lower Mainland Independent Secondary Schools Track &amp; Field Association</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #FBF8F1; color: #1A2748; font-family: 'DM Sans', sans-serif; }
+  a { color: inherit; }
+  button { font-family: inherit; }
+  ::selection { background: #F1C4CB; color: #1A2748; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+// ─────────────────────────────────────────────────────────────────────
+// PALETTE (Direction A — Refined Pastel)
+// ─────────────────────────────────────────────────────────────────────
+const P = {
+  navy:        '#1A2748',
+  navyHover:   '#283A66',
+  lavender:    '#C3B5DA',
+  lavenderDeep:'#A493C2',
+  mint:        '#B9DDC8',
+  sky:         '#BFD9EC',
+  butter:      '#F1DC9B',
+  blush:       '#F1C4CB',
+  blushInk:    '#B85B6C',
+  cream:       '#F7F3EA',
+  paper:       '#FBF8F1',
+  grayLine:    '#E4DECF',
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// REAL LMISSTFA DATA (Spring 2026 Coaches Handbook)
+// ─────────────────────────────────────────────────────────────────────
+const DATA = {
+  season: 'Spring 2026',
+  schools: [
+    { code: 'WPGA', name: 'West Point Grey Academy',  city: 'Vancouver' },
+    { code: 'CHS',  name: 'Crofton House School',      city: 'Vancouver' },
+    { code: 'STG',  name: "St. George's School",       city: 'Vancouver' },
+    { code: 'VC',   name: 'Vancouver College',         city: 'Vancouver' },
+    { code: 'LFA',  name: 'Little Flower Academy',     city: 'Vancouver' },
+    { code: 'ND',   name: 'Notre Dame Regional',       city: 'Vancouver' },
+    { code: 'SH',   name: 'Southridge School',         city: 'Surrey' },
+    { code: 'SJS',  name: "St. John's School",         city: 'Vancouver' },
+    { code: 'FA',   name: 'Fraser Academy',            city: 'Vancouver' },
+    { code: 'YHS',  name: 'York House School',         city: 'Vancouver' },
+    { code: 'StP',  name: "St. Patrick's Regional",    city: 'Vancouver' },
+    { code: 'VCS',  name: 'Vancouver Christian',       city: 'Vancouver' },
+  ],
+  meets: [
+    { id: 'meet-1', label: 'League Meet 1', date: 'Wed · Apr 15, 2026', venue: 'UBC Track, UBC', coachesMeeting: '11:00 AM', firstEvent: '11:15 AM',
+      events: ['100m', '400m', '1500m', '4×100m Relay', 'Shot Put (G)', 'Discus (B)', 'Javelin (B)', 'Long Jump (G)'], status: 'upcoming' },
+    { id: 'meet-2', label: 'League Meet 2', date: 'Fri · Apr 24, 2026', venue: 'UBC Track, UBC', coachesMeeting: '11:00 AM', firstEvent: '11:15 AM',
+      events: ['Sprint Hurdles', '800m', '100m', 'Distance Hurdles', '4×100m', '4×400m', 'Discus (G)', 'Triple Jump', 'Javelin (G)', 'High Jump'], status: 'upcoming' },
+    { id: 'meet-3', label: 'League Meet 3', date: 'Mon · Apr 27, 2026', venue: 'UBC Track, UBC', coachesMeeting: '11:00 AM', firstEvent: '11:15 AM',
+      events: ['Sprint Hurdles', '200m', '3000m', '1500m Racewalk', 'Distance Hurdles', '4×100m', 'Triple Jump', 'Long Jump', 'Shot Put (B)', 'High Jump'], status: 'upcoming' },
+    { id: 'finals', label: 'League Championships', date: 'Wed · May 6 – Thu · May 7, 2026', venue: 'UBC Track, UBC',
+      coachesMeeting: '8:40 AM · Day 1', firstEvent: 'Field 9:00 AM · Track 9:30 AM',
+      events: ['All track & field events', 'Hammer', 'Pole Vault', 'Steeplechase'],
+      status: 'championship', entryDeadline: 'Tue · May 5, 2026 · 11:00 PM', entryPlatform: 'MileSplit BC' },
+  ],
+  results: [
+    { event: '100m · Sr Boys',       winner: 'A. Patel',  school: 'STG',  mark: '11.04',    meet: 'Meet 1' },
+    { event: '1500m · Sr Girls',     winner: 'R. Chen',   school: 'WPGA', mark: '4:42.18',  meet: 'Meet 1' },
+    { event: '400m · Jr Boys',       winner: 'M. Singh',  school: 'VC',   mark: '52.61',    meet: 'Meet 1' },
+    { event: 'Long Jump · Sr Girls', winner: 'L. Tanaka', school: 'CHS',  mark: '5.42 m',   meet: 'Meet 1' },
+    { event: 'Shot Put · Sr Girls',  winner: 'P. Okafor', school: 'LFA',  mark: '11.86 m',  meet: 'Meet 1' },
+    { event: 'Discus · Jr Boys',     winner: 'T. Nguyen', school: 'ND',   mark: '34.20 m',  meet: 'Meet 1' },
+  ],
+  rules: {
+    trackMax:     '4 athletes / gender / age / event / school',
+    fieldMax:     '3 athletes / gender / age / event / school',
+    relays:       '2 relays / school (A & B) + optional non-scoring C team',
+    perAthlete:   'Up to 3 individual + 2 relay events (5 total)',
+    ageCategories:['Grade 8', 'Junior (Gr. 9/10)', 'Senior (Gr. 11/12)'],
+  },
+  coaches: [
+    { role: 'League Convenor',          name: 'M. Reynolds',  school: 'STG'  },
+    { role: 'Entries Coordinator',      name: 'K. Patel',     school: 'WPGA' },
+    { role: 'Officials Chair',          name: 'D. O\'Brien',  school: 'VC'   },
+    { role: 'Championships Director',   name: 'A. Tanaka',    school: 'CHS'  },
+    { role: 'Records & Stats',          name: 'J. Singh',     school: 'LFA'  },
+    { role: 'Treasurer',                name: 'S. Dawson',    school: 'ND'   },
+  ],
+  championshipPathway: [
+    { stage: 'League Meets',        when: 'Apr 15 – Apr 27',  who: '12 LMISSTFA schools',    venue: 'UBC' },
+    { stage: 'League Championships',when: 'May 6 – May 7',    who: '12 LMISSTFA schools',    venue: 'UBC' },
+    { stage: 'VS2S Zone Champs',    when: 'May 14',           who: 'Vancouver/Sea-to-Sky',   venue: 'Swangard' },
+    { stage: 'BC Championships',    when: 'Jun 4 – Jun 6',    who: 'Provincial qualifiers',  venue: 'Nanaimo' },
+  ],
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// SVG PRIMITIVES — Lions / Two Sisters mountain
+// ─────────────────────────────────────────────────────────────────────
+const LIONS_OUTLINE =
+  "M0 270 L60 240 L100 230 L140 250 L180 215 L220 235 " +
+  "L260 200 L310 215 L360 165 L400 195 " +
+  "L440 130 L480 75 L515 40 L545 85 L575 120 L605 95 " +
+  "L640 50 L675 105 L705 90 L735 140 L770 130 " +
+  "L810 175 L850 165 L890 200 L930 195 L970 225 L1000 250 " +
+  "L1000 300 L0 300 Z";
+
+const LIONS_SNOW =
+  "M460 105 L480 75 L515 40 L545 85 L527 95 L515 80 L490 100 Z " +
+  "M615 85 L640 50 L675 105 L660 100 L645 75 L625 100 Z";
+
+// ─────────────────────────────────────────────────────────────────────
+// LOGO / HEADER
+// ─────────────────────────────────────────────────────────────────────
+function Logo({ size = 'sm' }) {
+  const dims = size === 'lg' ? { w: 84, h: 60, fs: 32 } : { w: 60, h: 44, fs: 22 };
+  return (
+    <a href="#/" style={{ display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: P.navy }}>
+      <div style={{ position: 'relative', width: dims.w, height: dims.h }}>
+        <svg viewBox="0 0 1000 300" width={dims.w} height={dims.h * 0.65} style={{ position: 'absolute', top: 0, left: 0 }}>
+          <path d={LIONS_OUTLINE} fill={P.lavender} />
+          <path d={LIONS_SNOW} fill={P.cream} />
+        </svg>
+        <svg viewBox="0 0 360 60" width={dims.w} height={dims.h * 0.45} style={{ position: 'absolute', bottom: 0, left: 0 }}>
+          <path d="M-10 50 Q 180 -20 380 50" fill="none" stroke={P.blush}  strokeWidth="10" />
+          <path d="M-10 40 Q 180 -30 380 40" fill="none" stroke={P.butter} strokeWidth="10" />
+          <path d="M-10 30 Q 180 -40 380 30" fill="none" stroke={P.mint}   strokeWidth="10" />
+        </svg>
+      </div>
+      <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: dims.fs, letterSpacing: '-0.02em', lineHeight: 1 }}>
+        LMISSTFA
+      </div>
+    </a>
+  );
+}
+
+const NAV = [
+  { label: 'Schedule',       href: '#/schedule' },
+  { label: 'Results',        href: '#/results' },
+  { label: 'Coaches',        href: '#/coaches' },
+  { label: 'Championships',  href: '#/championships' },
+  { label: 'Schools',        href: '#/schools' },
+];
+
+function Header({ route }) {
+  return (
+    <div style={{
+      position: 'sticky', top: 0, zIndex: 10,
+      background: 'rgba(251,248,241,0.92)',
+      backdropFilter: 'blur(10px)',
+      WebkitBackdropFilter: 'blur(10px)',
+      borderBottom: `1px solid ${P.grayLine}`,
+    }}>
+      <div style={{
+        maxWidth: 1440, margin: '0 auto',
+        height: 72, padding: '0 40px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      }}>
+        <Logo />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          {NAV.map((n) => {
+            const active = route === n.href;
+            return (
+              <a key={n.href} href={n.href} style={{
+                fontSize: 13, fontWeight: 600, letterSpacing: '0.02em',
+                padding: '9px 14px', borderRadius: 6,
+                color: P.navy, textDecoration: 'none',
+                background: active ? P.cream : 'transparent',
+                borderBottom: active ? `2px solid ${P.blushInk}` : '2px solid transparent',
+                transition: 'background 140ms',
+              }}
+              onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = P.cream; }}
+              onMouseLeave={(e) => { if (!active) e.currentTarget.style.background = 'transparent'; }}>
+                {n.label}
+              </a>
+            );
+          })}
+          <a href="#/contact" style={{
+            fontSize: 13, fontWeight: 700, letterSpacing: '0.02em',
+            padding: '9px 18px', borderRadius: 999,
+            background: route === '#/contact' ? P.blushInk : P.blush,
+            color: route === '#/contact' ? P.cream : P.blushInk,
+            textDecoration: 'none', marginLeft: 8,
+            transition: 'background 140ms',
+          }}>Contact</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Footer() {
+  return (
+    <div style={{
+      borderTop: `1px solid ${P.grayLine}`,
+      background: P.paper,
+      marginTop: 80,
+    }}>
+      <div style={{
+        maxWidth: 1440, margin: '0 auto',
+        padding: '40px 40px 32px',
+        display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr', gap: 40,
+      }}>
+        <div>
+          <Logo />
+          <div style={{ marginTop: 14, fontSize: 13, lineHeight: 1.55, opacity: 0.7, maxWidth: 340 }}>
+            LMISSTFA · Lower Mainland Independent Secondary Schools Track &amp; Field Association.
+            Affiliated with BC School Sports &amp; BC Athletics.
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 12 }}>
+            Compete
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+            <a href="#/schedule"      style={{ color: P.navy, textDecoration: 'none' }}>Schedule</a>
+            <a href="#/results"       style={{ color: P.navy, textDecoration: 'none' }}>Results</a>
+            <a href="#/championships" style={{ color: P.navy, textDecoration: 'none' }}>Championships</a>
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 12 }}>
+            Members
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+            <a href="#/coaches" style={{ color: P.navy, textDecoration: 'none' }}>Coaches Portal</a>
+            <a href="#/schools" style={{ color: P.navy, textDecoration: 'none' }}>Member Schools</a>
+            <a href="#/contact" style={{ color: P.navy, textDecoration: 'none' }}>Contact League</a>
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 12 }}>
+            External
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+            <a href="https://bc.milesplit.com" target="_blank" rel="noopener" style={{ color: P.navy, textDecoration: 'none' }}>MileSplit BC ↗</a>
+            <a href="https://www.trackie.com" target="_blank" rel="noopener" style={{ color: P.navy, textDecoration: 'none' }}>Trackie ↗</a>
+            <a href="https://www.bcschoolsports.ca" target="_blank" rel="noopener" style={{ color: P.navy, textDecoration: 'none' }}>BC School Sports ↗</a>
+          </div>
+        </div>
+      </div>
+      <div style={{
+        maxWidth: 1440, margin: '0 auto',
+        padding: '20px 40px',
+        borderTop: `1px solid ${P.grayLine}`,
+        display: 'flex', justifyContent: 'space-between',
+        fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.55, fontWeight: 600,
+      }}>
+        <span>© 2026 LMISSTFA · Spring Season</span>
+        <span>Designed in Vancouver, BC</span>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// SHARED UI
+// ─────────────────────────────────────────────────────────────────────
+function PageBanner({ eyebrow, title, lead, children }) {
+  return (
+    <div style={{
+      position: 'relative', overflow: 'hidden',
+      background: P.cream,
+      borderBottom: `1px solid ${P.grayLine}`,
+    }}>
+      {/* faint mountain background */}
+      <svg viewBox="0 0 1000 300" width="60%" height="240"
+           style={{ position: 'absolute', right: -40, bottom: -40, opacity: 0.32 }}>
+        <path d={LIONS_OUTLINE} fill={P.lavender} />
+        <path d={LIONS_SNOW} fill={P.cream} />
+      </svg>
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '64px 40px 48px', position: 'relative' }}>
+        <div style={{ fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 700, color: P.blushInk, marginBottom: 14 }}>
+          {eyebrow}
+        </div>
+        <h1 style={{
+          fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 56,
+          letterSpacing: '-0.025em', lineHeight: 1.05, margin: '0 0 16px',
+          color: P.navy, maxWidth: 800,
+        }}>{title}</h1>
+        {lead && (
+          <p style={{ fontSize: 17, lineHeight: 1.55, color: P.navy, opacity: 0.75, maxWidth: 640, margin: 0 }}>
+            {lead}
+          </p>
+        )}
+        {children && <div style={{ marginTop: 24 }}>{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+function Card({ children, style }) {
+  return (
+    <div style={{
+      background: P.paper,
+      border: `1px solid ${P.grayLine}`,
+      borderRadius: 14,
+      padding: 28,
+      ...style,
+    }}>
+      {children}
+    </div>
+  );
+}
+
+function Pill({ children, tint = P.mint }) {
+  return (
+    <span style={{
+      display: 'inline-block',
+      fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700,
+      padding: '4px 9px', borderRadius: 4,
+      background: tint, color: P.navy,
+    }}>{children}</span>
+  );
+}
+
+function PrimaryButton({ href, children, onClick }) {
+  return (
+    <a href={href} onClick={onClick} style={{
+      display: 'inline-flex', alignItems: 'center', gap: 8,
+      padding: '14px 24px', borderRadius: 8,
+      background: P.navy, color: P.cream, textDecoration: 'none',
+      fontSize: 14, fontWeight: 700, letterSpacing: '0.02em',
+      transition: 'background 140ms',
+    }}
+    onMouseEnter={(e) => e.currentTarget.style.background = P.navyHover}
+    onMouseLeave={(e) => e.currentTarget.style.background = P.navy}>
+      {children} <span>→</span>
+    </a>
+  );
+}
+
+function SecondaryButton({ href, children, target, onClick }) {
+  return (
+    <a href={href} target={target} rel={target ? 'noopener' : undefined} onClick={onClick} style={{
+      display: 'inline-flex', alignItems: 'center', gap: 8,
+      padding: '14px 24px', borderRadius: 8,
+      background: 'transparent', color: P.navy, textDecoration: 'none',
+      border: `1.5px solid ${P.navy}`,
+      fontSize: 14, fontWeight: 700, letterSpacing: '0.02em',
+    }}>
+      {children}
+    </a>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// HOME PAGE
+// ─────────────────────────────────────────────────────────────────────
+function HomeHero() {
+  const W = 1440, H = 520;
+  return (
+    <div style={{ position: 'relative', overflow: 'hidden', background: P.cream }}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice"
+           style={{ position: 'absolute', inset: 0, width: '100%', height: H }}>
+        <rect width={W} height={H} fill={P.cream} />
+        {/* distant ridge */}
+        <path d={`M0 ${H*0.55} L120 ${H*0.5} L200 ${H*0.53} L300 ${H*0.48} L400 ${H*0.52} L500 ${H*0.45} L580 ${H*0.5} L${W} ${H*0.48} L${W} ${H} L0 ${H} Z`}
+              fill={P.sky} opacity="0.45" />
+        {/* main mountain */}
+        <g transform={`translate(${W*0.42}, ${H*0.05}) scale(${W*0.0006}, ${H*0.0017})`}>
+          <path d={LIONS_OUTLINE} fill={P.lavender} />
+          <path d={LIONS_SNOW} fill={P.cream} />
+        </g>
+        {/* foreground forest line */}
+        <path d={`M0 ${H*0.78} L100 ${H*0.75} L180 ${H*0.77} L260 ${H*0.73} L340 ${H*0.77} L440 ${H*0.72} L540 ${H*0.76} L620 ${H*0.7} L720 ${H*0.74} L820 ${H*0.71} L920 ${H*0.75} L1040 ${H*0.72} L1160 ${H*0.75} L${W} ${H*0.73} L${W} ${H} L0 ${H} Z`}
+              fill={P.mint} opacity="0.55" />
+        {/* track lanes */}
+        <g transform={`translate(${W*0.55}, ${H*0.55})`}>
+          <path d={`M0 ${H*0.45} Q ${W*0.2} ${H*0.05} ${W*0.5} ${H*0.3}`}  fill="none" stroke={P.butter} strokeWidth="22" strokeLinecap="round" />
+          <path d={`M-20 ${H*0.52} Q ${W*0.22} ${H*0.12} ${W*0.5} ${H*0.38}`} fill="none" stroke={P.blush}  strokeWidth="22" strokeLinecap="round" />
+          <path d={`M-40 ${H*0.59} Q ${W*0.24} ${H*0.19} ${W*0.5} ${H*0.46}`} fill="none" stroke={P.mint}   strokeWidth="22" strokeLinecap="round" />
+          <path d={`M-60 ${H*0.66} Q ${W*0.26} ${H*0.26} ${W*0.5} ${H*0.54}`} fill="none" stroke={P.sky}    strokeWidth="22" strokeLinecap="round" />
+        </g>
+      </svg>
+      <div style={{ position: 'relative', maxWidth: 1440, margin: '0 auto', padding: '80px 40px', minHeight: H }}>
+        <div style={{ maxWidth: 720 }}>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8,
+            fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700,
+            background: P.paper, border: `1px solid ${P.grayLine}`, color: P.navy,
+            padding: '7px 14px', borderRadius: 999, marginBottom: 24,
+          }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: P.blushInk }} />
+            Spring 2026 Season · Now Live
+          </div>
+          <h1 style={{
+            fontFamily: 'Manrope, sans-serif', fontWeight: 800,
+            fontSize: 64, lineHeight: 1.04, letterSpacing: '-0.025em',
+            margin: '0 0 20px', color: P.navy,
+          }}>
+            Official home of independent school track &amp; field in the Lower Mainland.
+          </h1>
+          <p style={{ fontSize: 17, lineHeight: 1.55, maxWidth: 540, color: P.navy, opacity: 0.78, margin: '0 0 32px' }}>
+            Schedules, results, championship information and coach resources for the twelve LMISSTFA member schools.
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <PrimaryButton href="#/schedule">View Schedule</PrimaryButton>
+            <SecondaryButton href="#/results">Latest Results</SecondaryButton>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MetaIcon({ kind, size = 18 }) {
+  const s = { width: size, height: size };
+  const stroke = P.navy, sw = 1.6;
+  const common = { fill: 'none', stroke, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  const map = {
+    calendar:  <svg viewBox="0 0 24 24" style={s} {...common}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>,
+    clock:     <svg viewBox="0 0 24 24" style={s} {...common}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>,
+    clipboard: <svg viewBox="0 0 24 24" style={s} {...common}><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>,
+    book:      <svg viewBox="0 0 24 24" style={s} {...common}><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5z"/><path d="M4 19h15"/></svg>,
+    trophy:    <svg viewBox="0 0 24 24" style={s} {...common}><path d="M8 4h8v4a4 4 0 0 1-8 0V4zM16 6h3v2a3 3 0 0 1-3 3M8 6H5v2a3 3 0 0 0 3 3M10 14h4l-1 4h-2z"/><path d="M9 22h6"/></svg>,
+    shoe:      <svg viewBox="0 0 24 24" style={s} {...common}><path d="M3 16c0-3 2-5 5-5 2 0 3 1 5 2s4 1 6 1c1 0 2 1 2 2v1H3v-1z"/><path d="M7 11V8l3-2 3 4"/></svg>,
+    users:     <svg viewBox="0 0 24 24" style={s} {...common}><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 19c0-2 2-3 3-3s3 1 3 3"/></svg>,
+    mail:      <svg viewBox="0 0 24 24" style={s} {...common}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>,
+    download:  <svg viewBox="0 0 24 24" style={s} {...common}><path d="M12 4v12M6 12l6 6 6-6M4 20h16"/></svg>,
+    check:     <svg viewBox="0 0 24 24" style={s} {...common}><path d="M5 12l4 4L19 6"/></svg>,
+  };
+  return map[kind] || null;
+}
+
+function QuickCard({ icon, tint, label, value, sub, cta, href }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <a href={href}
+       onMouseEnter={() => setHover(true)}
+       onMouseLeave={() => setHover(false)}
+       style={{
+         background: P.paper, borderRadius: 14,
+         border: `1px solid ${hover ? P.navy + '55' : P.grayLine}`,
+         padding: '18px 18px 16px',
+         textDecoration: 'none',
+         transition: 'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
+         transform: hover ? 'translateY(-2px)' : 'translateY(0)',
+         boxShadow: hover ? '0 8px 24px -8px rgba(20,30,60,0.12)' : '0 1px 0 rgba(20,30,60,0.03)',
+         display: 'flex', flexDirection: 'column', minHeight: 168, color: P.navy,
+       }}>
+      <div style={{ width: 36, height: 36, borderRadius: '50%', background: tint, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+        <MetaIcon kind={icon} size={18} />
+      </div>
+      <div style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', opacity: 0.65, fontWeight: 700, marginBottom: 6 }}>{label}</div>
+      <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 18, lineHeight: 1.25 }}>{value}</div>
+      {sub && <div style={{ fontSize: 12, opacity: 0.65, marginTop: 6, lineHeight: 1.4 }}>{sub}</div>}
+      <div style={{ flex: 1 }} />
+      <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: P.blushInk, fontWeight: 700, marginTop: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
+        {cta} <span style={{ transform: hover ? 'translateX(3px)' : 'translateX(0)', transition: 'transform 160ms ease' }}>→</span>
+      </div>
+    </a>
+  );
+}
+
+function HomePage() {
+  return (
+    <>
+      <HomeHero />
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 14 }}>
+          <QuickCard icon="calendar"  tint={P.mint}     label="Next Meet"            value="League Meet #1"      sub="Wed · Apr 15 · UBC Track"            cta="View Details"   href="#/schedule" />
+          <QuickCard icon="clock"     tint={P.sky}      label="Latest Results"       value="Meet #1 posted"      sub="100m through Triple Jump"            cta="View Results"   href="#/results" />
+          <QuickCard icon="clipboard" tint={P.butter}   label="Entry Deadline"       value="May 5 · 11:00 PM"    sub="Championships via MileSplit BC"      cta="Submit Entries" href="#/championships" />
+          <QuickCard icon="shoe"      tint={P.blush}    label="Coach Resources"      value="Handbook & Forms"    sub="Spring 2026 edition · 28 pages"      cta="Access Portal"  href="#/coaches" />
+          <QuickCard icon="trophy"    tint={P.lavender} label="Championship Pathway" value="League → Zone → BCs" sub="VS2S Zone Champs · May 14"           cta="Learn More"     href="#/championships" />
+          <QuickCard icon="users"     tint={P.mint}     label="Member Schools"       value="12 schools"          sub="From Vancouver to the Tri-Cities"    cta="View Roster"    href="#/schools" />
+        </div>
+      </div>
+
+      {/* Schedule preview */}
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
+          <div>
+            <div style={{ fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.55, fontWeight: 700, marginBottom: 8 }}>This Season</div>
+            <h2 style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 38, letterSpacing: '-0.02em', margin: 0 }}>Spring 2026 Meet Schedule</h2>
+          </div>
+          <a href="#/schedule" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>View full schedule →</a>
+        </div>
+        <Card>
+          <ScheduleTable preview />
+        </Card>
+      </div>
+
+      {/* Member schools */}
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '56px 40px 0' }}>
+        <div style={{
+          background: P.navy, color: P.cream, borderRadius: 14,
+          padding: '40px 40px 36px', position: 'relative', overflow: 'hidden',
+        }}>
+          <svg viewBox="0 0 1000 300" width="60%" height="200" style={{ position: 'absolute', right: -40, bottom: -20, opacity: 0.18 }}>
+            <path d={LIONS_OUTLINE} fill={P.lavender} />
+          </svg>
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{ fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700, marginBottom: 8 }}>Member Schools</div>
+            <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 30, letterSpacing: '-0.02em', marginBottom: 24, maxWidth: 600 }}>
+              Twelve independent schools competing across three age categories.
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 10 }}>
+              {DATA.schools.map((s) => (
+                <a key={s.code} href="#/schools" style={{
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  borderRadius: 10, padding: '12px 14px',
+                  textDecoration: 'none', color: P.cream,
+                  transition: 'background 140ms',
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
+                onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}>
+                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, fontSize: 13, color: P.mint }}>{s.code}</div>
+                  <div style={{ fontSize: 12, opacity: 0.85, marginTop: 2, lineHeight: 1.25 }}>{s.name}</div>
+                </a>
+              ))}
+            </div>
+            <div style={{ marginTop: 24 }}>
+              <a href="#/schools" style={{
+                display: 'inline-flex', alignItems: 'center', gap: 8,
+                padding: '12px 22px', borderRadius: 8,
+                background: P.cream, color: P.navy, textDecoration: 'none',
+                fontSize: 13, fontWeight: 700, letterSpacing: '0.02em',
+              }}>View full roster →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// SCHEDULE TABLE (reused on Home preview + full Schedule page)
+// ─────────────────────────────────────────────────────────────────────
+function MeetRow({ meet, expanded, onToggle, idx }) {
+  const isFinals = meet.status === 'championship';
+  return (
+    <div style={{ borderTop: idx === 0 ? 'none' : `1px solid ${P.grayLine}` }}>
+      <button onClick={onToggle} style={{
+        width: '100%', display: 'grid',
+        gridTemplateColumns: '60px 1fr 1.4fr 1fr 36px',
+        alignItems: 'center', gap: 16,
+        padding: '18px 6px', background: 'transparent', border: 'none',
+        textAlign: 'left', cursor: 'pointer', color: P.navy,
+      }}>
+        <div style={{
+          fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 22,
+          color: isFinals ? P.blushInk : P.navy, opacity: isFinals ? 1 : 0.45,
+        }}>{String(idx + 1).padStart(2, '0')}</div>
+        <div>
+          <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>
+            {meet.label}
+            {isFinals && <span style={{
+              marginLeft: 10, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase',
+              background: P.blush, color: P.blushInk,
+              padding: '3px 8px', borderRadius: 4, fontWeight: 700, verticalAlign: 'middle',
+            }}>Championship</span>}
+          </div>
+          <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>{meet.venue}</div>
+        </div>
+        <div style={{ fontSize: 14, fontWeight: 500 }}>{meet.date}</div>
+        <div style={{ fontSize: 12, opacity: 0.65 }}>
+          <div>Coaches: <strong style={{ opacity: 1 }}>{meet.coachesMeeting}</strong></div>
+          <div>First event: <strong style={{ opacity: 1 }}>{meet.firstEvent}</strong></div>
+        </div>
+        <div style={{
+          width: 28, height: 28, borderRadius: '50%',
+          background: expanded ? P.navy : 'transparent',
+          color: expanded ? P.cream : P.navy,
+          border: `1px solid ${P.navy}55`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 14, transition: 'all 160ms',
+          transform: expanded ? 'rotate(180deg)' : 'rotate(0)',
+        }}>↓</div>
+      </button>
+      {expanded && (
+        <div style={{ padding: '4px 6px 24px', display: 'grid', gridTemplateColumns: '60px 1fr', gap: 16 }}>
+          <div></div>
+          <div>
+            <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.55, fontWeight: 700, marginBottom: 10 }}>Events</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {meet.events.map((e) => (
+                <span key={e} style={{
+                  fontSize: 12, padding: '5px 10px',
+                  background: P.cream, color: P.navy,
+                  border: `1px solid ${P.grayLine}`, borderRadius: 999,
+                }}>{e}</span>
+              ))}
+            </div>
+            {meet.entryDeadline && (
+              <div style={{ marginTop: 14, fontSize: 13, color: P.navy }}>
+                <strong>Entry deadline:</strong> {meet.entryDeadline} via{' '}
+                <a href="https://bc.milesplit.com" target="_blank" rel="noopener" style={{ color: P.blushInk, fontWeight: 600 }}>
+                  {meet.entryPlatform} ↗
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ScheduleTable({ preview }) {
+  const [openId, setOpenId] = useState('meet-1');
+  const meets = preview ? DATA.meets.slice(0, 3) : DATA.meets;
+  return (
+    <div>
+      {meets.map((m, i) => (
+        <MeetRow key={m.id} idx={i} meet={m}
+                 expanded={openId === m.id}
+                 onToggle={() => setOpenId(openId === m.id ? null : m.id)} />
+      ))}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// SCHEDULE PAGE
+// ─────────────────────────────────────────────────────────────────────
+function SchedulePage() {
+  return (
+    <>
+      <PageBanner
+        eyebrow="Spring 2026 Season"
+        title="Meet Schedule"
+        lead="All league meets and championships, with entry deadlines, coaches meeting times, and event lists. Tap any row to see the full event card."
+      />
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 32 }}>
+          <Card>
+            <ScheduleTable />
+          </Card>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Card style={{ background: P.cream }}>
+              <Pill tint={P.butter}>Heads up</Pill>
+              <div style={{ marginTop: 12, fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 18, lineHeight: 1.3 }}>
+                Entries close <span style={{ color: P.blushInk }}>May 5 · 11:00 PM</span>
+              </div>
+              <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '10px 0 16px' }}>
+                League Championships entries are submitted through MileSplit BC. Late entries are not accepted.
+              </p>
+              <a href="https://bc.milesplit.com" target="_blank" rel="noopener" style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none',
+              }}>Open MileSplit BC ↗</a>
+            </Card>
+            <Card>
+              <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 10 }}>Venue</div>
+              <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>UBC Track</div>
+              <div style={{ fontSize: 13, opacity: 0.7, marginTop: 4 }}>2553 Wesbrook Mall, UBC Campus, Vancouver</div>
+              <div style={{ marginTop: 14, fontSize: 12, lineHeight: 1.55, opacity: 0.7 }}>
+                Coaches meet 15 minutes prior to the first event. Parking via West Mall (lot SP-15).
+              </div>
+            </Card>
+            <Card>
+              <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 10 }}>Need to update entries?</div>
+              <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '0 0 12px' }}>
+                Coaches manage athlete entries via the coaches portal.
+              </p>
+              <a href="#/coaches" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+                Coaches portal →
+              </a>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// RESULTS PAGE
+// ─────────────────────────────────────────────────────────────────────
+function ResultsTable() {
+  const [filter, setFilter] = useState('All meets');
+  const meets = ['All meets', 'Meet 1', 'Meet 2', 'Meet 3'];
+  const filtered = filter === 'All meets' ? DATA.results : DATA.results.filter((r) => r.meet === filter);
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
+        {meets.map((m) => (
+          <button key={m} onClick={() => setFilter(m)} style={{
+            fontFamily: 'inherit',
+            fontSize: 12, letterSpacing: '0.04em', fontWeight: 600,
+            padding: '7px 14px', borderRadius: 999,
+            border: `1px solid ${filter === m ? P.navy : P.grayLine}`,
+            background: filter === m ? P.navy : 'transparent',
+            color: filter === m ? P.cream : P.navy,
+            cursor: 'pointer',
+          }}>{m}</button>
+        ))}
+      </div>
+      <div style={{
+        display: 'grid', gridTemplateColumns: '1.4fr 1.2fr 0.6fr 0.6fr',
+        fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase',
+        opacity: 0.55, fontWeight: 700, padding: '0 6px 10px',
+        borderBottom: `1px solid ${P.grayLine}`,
+      }}>
+        <div>Event</div><div>Winner</div><div>School</div><div style={{ textAlign: 'right' }}>Mark</div>
+      </div>
+      {filtered.map((r, i) => (
+        <div key={i} style={{
+          display: 'grid', gridTemplateColumns: '1.4fr 1.2fr 0.6fr 0.6fr',
+          alignItems: 'center', padding: '14px 6px', fontSize: 14,
+          borderBottom: i === filtered.length - 1 ? 'none' : `1px solid ${P.grayLine}`,
+          color: P.navy,
+        }}>
+          <div style={{ fontWeight: 500 }}>{r.event}</div>
+          <div>{r.winner}</div>
+          <div><Pill tint={P.mint}>{r.school}</Pill></div>
+          <div style={{ textAlign: 'right', fontFamily: 'JetBrains Mono, monospace', fontWeight: 500 }}>{r.mark}</div>
+        </div>
+      ))}
+      {filtered.length === 0 && (
+        <div style={{ padding: 24, textAlign: 'center', fontSize: 13, opacity: 0.6 }}>
+          No results posted for {filter} yet.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ResultsPage() {
+  return (
+    <>
+      <PageBanner
+        eyebrow="Live Results"
+        title="Results & Records"
+        lead="Posted by the meet referee as events conclude. Filter by meet, school, or event group. Provincial qualifying marks are flagged when applicable."
+      />
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 0' }}>
+        <Card>
+          <ResultsTable />
+        </Card>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginTop: 24 }}>
+          <Card>
+            <Pill tint={P.mint}>Records</Pill>
+            <div style={{ marginTop: 12, fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>League records</div>
+            <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '8px 0 0' }}>
+              Full archive of LMISSTFA league records from 1985 onward, sortable by age category.
+            </p>
+          </Card>
+          <Card>
+            <Pill tint={P.butter}>Live</Pill>
+            <div style={{ marginTop: 12, fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>Live timing</div>
+            <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '8px 0 12px' }}>
+              FAT timing through Trackie. Results appear here within ~10 minutes of each heat.
+            </p>
+            <a href="https://www.trackie.com" target="_blank" rel="noopener" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+              Open Trackie ↗
+            </a>
+          </Card>
+          <Card>
+            <Pill tint={P.blush}>Provincial</Pill>
+            <div style={{ marginTop: 12, fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>Qualifying marks</div>
+            <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '8px 0 12px' }}>
+              Standards published by BC School Sports. Athletes who hit standard advance to BC Championships.
+            </p>
+            <a href="#/championships" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+              Championship pathway →
+            </a>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// COACHES PAGE
+// ─────────────────────────────────────────────────────────────────────
+function CoachesPage() {
+  return (
+    <>
+      <PageBanner
+        eyebrow="Coaches Portal"
+        title="Resources for member-school coaches."
+        lead="The Spring 2026 handbook, entry forms, team codes, and league policy in one place. Personal contact information is kept off the public site."
+      >
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <PrimaryButton href="#/coaches/handbook">Download Handbook</PrimaryButton>
+          <SecondaryButton href="https://bc.milesplit.com" target="_blank">Open MileSplit BC ↗</SecondaryButton>
+        </div>
+      </PageBanner>
+
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+          <Card>
+            <div style={{ width: 40, height: 40, borderRadius: '50%', background: P.blush, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+              <MetaIcon kind="book" size={20} />
+            </div>
+            <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 18 }}>Coaches Handbook</div>
+            <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>Spring 2026 · 28 pages · PDF</div>
+            <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '12px 0 16px' }}>
+              League responsibilities, entry rules, Trackie/MileSplit setup, team codes, championship procedure, and coach contacts.
+            </p>
+            <a href="#/coaches/handbook" style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none',
+            }}>
+              <MetaIcon kind="download" size={14} /> Download (1.4 MB)
+            </a>
+          </Card>
+          <Card>
+            <div style={{ width: 40, height: 40, borderRadius: '50%', background: P.mint, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+              <MetaIcon kind="clipboard" size={20} />
+            </div>
+            <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 18 }}>Entry Forms</div>
+            <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>League meets &amp; championships</div>
+            <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '12px 0 16px' }}>
+              Master entry sheet (Excel), relay declaration form, scratch/substitution form, and age-category appeal.
+            </p>
+            <a href="#/coaches/forms" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+              View forms →
+            </a>
+          </Card>
+          <Card>
+            <div style={{ width: 40, height: 40, borderRadius: '50%', background: P.butter, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+              <MetaIcon kind="users" size={20} />
+            </div>
+            <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 18 }}>League Executive</div>
+            <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>Spring 2026 term</div>
+            <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '12px 0 16px' }}>
+              Convenors, championship director, officials chair, and records keeper. Direct contact via the coaches portal.
+            </p>
+            <a href="#/contact" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+              Contact league →
+            </a>
+          </Card>
+        </div>
+
+        <div style={{ marginTop: 32, display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 24 }}>
+          <Card>
+            <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 14 }}>
+              Entry Rules · Spring 2026
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {[
+                ['Track events', DATA.rules.trackMax],
+                ['Field events', DATA.rules.fieldMax],
+                ['Relays',       DATA.rules.relays],
+                ['Per athlete',  DATA.rules.perAthlete],
+              ].map(([k, v]) => (
+                <div key={k} style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 12, paddingBottom: 14, borderBottom: `1px solid ${P.grayLine}` }}>
+                  <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.7 }}>{k}</div>
+                  <div style={{ fontSize: 14, lineHeight: 1.5 }}>{v}</div>
+                </div>
+              ))}
+              <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 12 }}>
+                <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.7 }}>Age categories</div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {DATA.rules.ageCategories.map((c) => <Pill key={c} tint={P.sky}>{c}</Pill>)}
+                </div>
+              </div>
+            </div>
+          </Card>
+          <Card>
+            <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 14 }}>
+              League Executive · Spring 2026
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {DATA.coaches.map((c) => (
+                <div key={c.role} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: `1px solid ${P.grayLine}` }}>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{c.role}</div>
+                    <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{c.name}</div>
+                  </div>
+                  <Pill tint={P.mint}>{c.school}</Pill>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// CHAMPIONSHIPS PAGE
+// ─────────────────────────────────────────────────────────────────────
+function ChampionshipBadge() {
+  return (
+    <svg viewBox="0 0 320 380" width="240" height="285">
+      <defs>
+        <clipPath id="shield-clip">
+          <path d="M30 28 C30 22 36 18 42 18 H278 C284 18 290 22 290 28 V210 C290 270 240 320 160 360 C80 320 30 270 30 210 Z" />
+        </clipPath>
+      </defs>
+      <path d="M30 28 C30 22 36 18 42 18 H278 C284 18 290 22 290 28 V210 C290 270 240 320 160 360 C80 320 30 270 30 210 Z"
+            fill={P.cream} stroke={P.navy} strokeWidth="3" />
+      <g clipPath="url(#shield-clip)">
+        <rect x="0" y="18" width="320" height="200" fill={P.sky} opacity="0.35" />
+        <g transform="translate(20, 50) scale(0.28, 0.5)">
+          <path d={LIONS_OUTLINE} fill={P.lavender} />
+          <path d={LIONS_SNOW} fill={P.cream} />
+        </g>
+        <g transform="translate(0, 195)">
+          <path d="M-20 60 Q 160 -20 340 60" fill="none" stroke={P.butter} strokeWidth="14" />
+          <path d="M-20 70 Q 160 -10 340 70" fill="none" stroke={P.blush}  strokeWidth="14" />
+          <path d="M-20 80 Q 160 0   340 80" fill="none" stroke={P.mint}   strokeWidth="14" />
+        </g>
+      </g>
+      <g transform="translate(160, 50)" fill={P.butter} stroke={P.navy} strokeWidth="0.8">
+        {[-26, 0, 26].map((dx, i) => (
+          <path key={i} d={`M${dx} -8 L${dx+2.2} -2.5 L${dx+8} -2 L${dx+3.5} 1.6 L${dx+5} 7 L${dx} 4 L${dx-5} 7 L${dx-3.5} 1.6 L${dx-8} -2 L${dx-2.2} -2.5 Z`} />
+        ))}
+      </g>
+      <text x="160" y="155" textAnchor="middle" fontFamily="Manrope, sans-serif" fontWeight="800" fontSize="34" letterSpacing="-0.6" fill={P.navy}>LMISSTFA</text>
+      <g transform="translate(160, 250)">
+        <path d="M-110 -8 L-90 -22 L90 -22 L110 -8 L90 6 L-90 6 Z" fill={P.blush} stroke={P.navy} strokeWidth="1.5" />
+        <text x="0" y="-2" textAnchor="middle" fontFamily="Manrope, sans-serif" fontWeight="800" fontSize="14" letterSpacing="1.2" fill={P.navy}>LEAGUE CHAMPIONSHIPS</text>
+      </g>
+      <text x="160" y="305" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontWeight="600" fontSize="11" letterSpacing="3" fill={P.navy} opacity="0.7">
+        SPRING 2026 · UBC TRACK
+      </text>
+    </svg>
+  );
+}
+
+function ChampionshipsPage() {
+  return (
+    <>
+      <PageBanner
+        eyebrow="Championship Pathway"
+        title="From league to the BCs."
+        lead="LMISSTFA athletes progress through four stages each spring. Qualifying standards and entry windows are published in the handbook."
+      />
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 32, alignItems: 'flex-start' }}>
+          <div>
+            <Card>
+              <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 18 }}>
+                The four stages
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {DATA.championshipPathway.map((s, i) => {
+                  const isLast = i === DATA.championshipPathway.length - 1;
+                  return (
+                    <div key={s.stage} style={{ display: 'grid', gridTemplateColumns: '36px 1fr 140px 120px', alignItems: 'center', gap: 16, padding: '18px 0', borderBottom: isLast ? 'none' : `1px solid ${P.grayLine}` }}>
+                      <div style={{
+                        width: 28, height: 28, borderRadius: '50%',
+                        background: i === DATA.championshipPathway.length - 1 ? P.blush : P.cream,
+                        border: `1.5px solid ${P.navy}`,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 700,
+                      }}>{i + 1}</div>
+                      <div>
+                        <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>{s.stage}</div>
+                        <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{s.who}</div>
+                      </div>
+                      <div style={{ fontSize: 13, fontWeight: 500 }}>{s.when}</div>
+                      <div style={{ fontSize: 12, opacity: 0.7 }}>{s.venue}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+
+            <div style={{ marginTop: 24, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <Card>
+                <Pill tint={P.mint}>How to qualify</Pill>
+                <div style={{ marginTop: 12, fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>League → Zone</div>
+                <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '8px 0 0' }}>
+                  Top six finishers in each event at League Championships advance to VS2S Zone Championships on May 14.
+                </p>
+              </Card>
+              <Card>
+                <Pill tint={P.blush}>How to qualify</Pill>
+                <div style={{ marginTop: 12, fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 17 }}>Zone → BCs</div>
+                <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '8px 0 0' }}>
+                  Athletes who hit BC School Sports qualifying standards advance to BC Championships (Jun 4–6, Nanaimo).
+                </p>
+              </Card>
+            </div>
+          </div>
+          <Card style={{ background: P.cream, textAlign: 'center', padding: '32px 24px' }}>
+            <ChampionshipBadge />
+            <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 16, marginTop: 12 }}>
+              League Championships
+            </div>
+            <div style={{ fontSize: 13, opacity: 0.7, marginTop: 4 }}>
+              May 6 – May 7 · UBC Track
+            </div>
+            <div style={{ marginTop: 18 }}>
+              <a href="#/schedule" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+                View schedule →
+              </a>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// SCHOOLS PAGE
+// ─────────────────────────────────────────────────────────────────────
+function SchoolsPage() {
+  return (
+    <>
+      <PageBanner
+        eyebrow="Member Schools"
+        title="Twelve independent schools."
+        lead="From Vancouver's west side to Surrey. Use the school code when entering athletes through MileSplit BC or Trackie."
+      />
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+          {DATA.schools.map((s) => (
+            <Card key={s.code} style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+              <div style={{
+                width: 64, height: 64, borderRadius: 12,
+                background: P.cream, border: `1px solid ${P.grayLine}`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, fontSize: 14, color: P.navy,
+              }}>{s.code}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 16, lineHeight: 1.25 }}>{s.name}</div>
+                <div style={{ fontSize: 12, opacity: 0.65, marginTop: 4 }}>{s.city}, BC</div>
+              </div>
+            </Card>
+          ))}
+        </div>
+        <div style={{ marginTop: 32 }}>
+          <Card style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
+            <div>
+              <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.55, marginBottom: 8 }}>
+                Joining the league
+              </div>
+              <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 18, maxWidth: 600 }}>
+                Independent schools in the Lower Mainland interested in membership can apply each fall.
+              </div>
+            </div>
+            <PrimaryButton href="#/contact">Contact the league</PrimaryButton>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// CONTACT PAGE
+// ─────────────────────────────────────────────────────────────────────
+function ContactPage() {
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', school: '', message: '' });
+  const onSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+  const field = (key, label, type = 'text') => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.65 }}>{label}</span>
+      <input type={type} value={form[key]} required onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+             style={{
+               padding: '12px 14px', borderRadius: 8,
+               border: `1px solid ${P.grayLine}`, background: P.paper,
+               fontSize: 14, fontFamily: 'inherit', color: P.navy, outline: 'none',
+             }} />
+    </label>
+  );
+  return (
+    <>
+      <PageBanner
+        eyebrow="Get in Touch"
+        title="Contact the league office."
+        lead="For meet logistics, entries, championship procedure, or membership inquiries. We respond within two business days."
+      />
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 40px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 32, alignItems: 'flex-start' }}>
+          <Card>
+            {submitted ? (
+              <div style={{ textAlign: 'center', padding: '32px 24px' }}>
+                <div style={{ width: 56, height: 56, borderRadius: '50%', background: P.mint, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                  <MetaIcon kind="check" size={28} />
+                </div>
+                <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 22 }}>Message sent</div>
+                <p style={{ fontSize: 14, lineHeight: 1.55, opacity: 0.75, margin: '8px 0 20px', maxWidth: 360, marginLeft: 'auto', marginRight: 'auto' }}>
+                  Thanks, {form.name || 'Coach'}. The league office will get back to you at {form.email || 'your email'} within two business days.
+                </p>
+                <a href="#/" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+                  ← Back to home
+                </a>
+              </div>
+            ) : (
+              <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  {field('name', 'Your name')}
+                  {field('email', 'Email', 'email')}
+                </div>
+                {field('school', 'School / organization')}
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, opacity: 0.65 }}>Message</span>
+                  <textarea value={form.message} required onChange={(e) => setForm({ ...form, message: e.target.value })}
+                            rows={6} style={{
+                              padding: '12px 14px', borderRadius: 8,
+                              border: `1px solid ${P.grayLine}`, background: P.paper,
+                              fontSize: 14, fontFamily: 'inherit', color: P.navy, outline: 'none',
+                              resize: 'vertical',
+                            }} />
+                </label>
+                <div>
+                  <button type="submit" style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 8,
+                    padding: '14px 24px', borderRadius: 8,
+                    background: P.navy, color: P.cream, border: 'none',
+                    fontSize: 14, fontWeight: 700, letterSpacing: '0.02em',
+                    cursor: 'pointer',
+                  }}>Send message →</button>
+                </div>
+              </form>
+            )}
+          </Card>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Card>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: P.mint, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <MetaIcon kind="mail" size={20} />
+              </div>
+              <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 16 }}>League Office</div>
+              <a href="mailto:info@lmisstfa.ca" style={{ fontSize: 14, color: P.blushInk, textDecoration: 'none', display: 'block', marginTop: 4 }}>info@lmisstfa.ca</a>
+            </Card>
+            <Card>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: P.butter, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <MetaIcon kind="users" size={20} />
+              </div>
+              <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 16 }}>Coaches</div>
+              <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '6px 0 12px' }}>
+                Coach contacts are kept in the private coaches portal, not on the public site.
+              </p>
+              <a href="#/coaches" style={{ fontSize: 13, fontWeight: 700, color: P.blushInk, textDecoration: 'none' }}>
+                Open coaches portal →
+              </a>
+            </Card>
+            <Card>
+              <div style={{ width: 40, height: 40, borderRadius: '50%', background: P.sky, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <MetaIcon kind="calendar" size={20} />
+              </div>
+              <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 16 }}>Office hours</div>
+              <p style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.75, margin: '6px 0 0' }}>
+                Mon–Fri, 9:00 AM – 4:00 PM during the season. Closed on meet days.
+              </p>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// NOT FOUND PAGE (for unknown hashes)
+// ─────────────────────────────────────────────────────────────────────
+function NotFoundPage() {
+  return (
+    <div style={{ maxWidth: 1440, margin: '0 auto', padding: '120px 40px', textAlign: 'center' }}>
+      <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 96, color: P.lavender, lineHeight: 1 }}>404</div>
+      <div style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 700, fontSize: 28, marginTop: 12 }}>Page not found</div>
+      <p style={{ fontSize: 15, opacity: 0.7, marginTop: 12, marginBottom: 28 }}>That link took us off the track. Try one of these:</p>
+      <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <PrimaryButton href="#/">Home</PrimaryButton>
+        <SecondaryButton href="#/schedule">Schedule</SecondaryButton>
+        <SecondaryButton href="#/results">Results</SecondaryButton>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// ROUTER + APP
+// ─────────────────────────────────────────────────────────────────────
+function useHashRoute() {
+  const [route, setRoute] = useState(() => window.location.hash || '#/');
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(window.location.hash || '#/');
+      // Scroll to top on navigation
+      window.scrollTo({ top: 0, behavior: 'instant' in window.scrollTo ? 'instant' : 'auto' });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  return route;
+}
+
+function App() {
+  const route = useHashRoute();
+  // Normalize: '#/coaches/handbook' resolves under '#/coaches'
+  const base = '#' + (route.replace(/^#/, '').split('/').slice(0, 2).join('/') || '/');
+  let page;
+  switch (base) {
+    case '#/':              page = <HomePage />;          break;
+    case '#/schedule':      page = <SchedulePage />;      break;
+    case '#/results':       page = <ResultsPage />;       break;
+    case '#/coaches':       page = <CoachesPage />;       break;
+    case '#/championships': page = <ChampionshipsPage />; break;
+    case '#/schools':       page = <SchoolsPage />;       break;
+    case '#/contact':       page = <ContactPage />;       break;
+    default:                page = <NotFoundPage />;
+  }
+  return (
+    <>
+      <Header route={base} />
+      <main>{page}</main>
+      <Footer />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
